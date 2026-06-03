@@ -61,6 +61,7 @@ dependencies = {
     "binaryheap = 0.4-1",
     "api7-dkjson = 0.1.1-0",
     "resty-redis-cluster = 1.05-1",
+    "api7-lua-resty-redis-connector = 0.12.0",
     "lua-resty-expr = 1.3.2",
     "graphql = 0.0.2-1",
     "argparse = 0.7.1-1",

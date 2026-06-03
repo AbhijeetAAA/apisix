@@ -1,0 +1,16 @@
+FROM apache/apisix:3.16.0-debian
+
+USER root
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends luarocks ca-certificates \
+    && luarocks install --tree /usr/local/apisix/deps api7-lua-resty-redis-connector 0.12.0 \
+    && apt-get remove --purge --auto-remove -y luarocks \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY apisix/plugins/limit-count/init.lua                       /usr/local/apisix/apisix/plugins/limit-count/init.lua
+COPY apisix/plugins/limit-count/limit-count-redis-sentinel.lua /usr/local/apisix/apisix/plugins/limit-count/limit-count-redis-sentinel.lua
+COPY apisix/utils/redis-schema.lua                              /usr/local/apisix/apisix/utils/redis-schema.lua
+COPY apisix/utils/redis-sentinel.lua                            /usr/local/apisix/apisix/utils/redis-sentinel.lua
+
+RUN chgrp -R 0 /usr/local/apisix && chmod -R g=u /usr/local/apisix

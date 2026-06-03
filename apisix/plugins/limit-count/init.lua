@@ -30,6 +30,7 @@ local error = error
 
 local limit_redis_cluster_new
 local limit_redis_new
+local limit_redis_sentinel_new
 local limit_local_new
 do
     local local_src = "apisix.plugins.limit-count.limit-count-local"
@@ -40,6 +41,9 @@ do
 
     local cluster_src = "apisix.plugins.limit-count.limit-count-redis-cluster"
     limit_redis_cluster_new = require(cluster_src).new
+
+    local sentinel_src = "apisix.plugins.limit-count.limit-count-redis-sentinel"
+    limit_redis_sentinel_new = require(sentinel_src).new
 end
 local group_conf_lru = core.lrucache.new({
     type = 'plugin',
@@ -124,7 +128,7 @@ local schema = {
         },
         policy = {
             type = "string",
-            enum = {"local", "redis", "redis-cluster"},
+            enum = {"local", "redis", "redis-cluster", "redis-sentinel"},
             default = "local",
         },
         allow_degradation = {type = "boolean", default = false},
@@ -155,6 +159,16 @@ local schema = {
             },
         },
         ["then"] = policy_to_additional_properties["redis-cluster"],
+        ["else"] = {
+            ["if"] = {
+                properties = {
+                    policy = {
+                        enum = {"redis-sentinel"},
+                    },
+                },
+            },
+            ["then"] = policy_to_additional_properties["redis-sentinel"],
+        }
     }
 }
 
@@ -242,6 +256,11 @@ local function create_limit_obj(conf, rule, plugin_name)
     if conf.policy == "redis-cluster" then
         return limit_redis_cluster_new("plugin-" .. plugin_name, rule.count,
                                        rule.time_window, conf)
+    end
+
+    if conf.policy == "redis-sentinel" then
+        return limit_redis_sentinel_new("plugin-" .. plugin_name, rule.count,
+                                        rule.time_window, conf)
     end
 
     return nil

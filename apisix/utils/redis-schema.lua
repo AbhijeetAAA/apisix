@@ -84,6 +84,57 @@ local policy_to_additional_properties = {
         },
         required = {"redis_cluster_nodes", "redis_cluster_name"},
     },
+    ["redis-sentinel"] = {
+        properties = {
+            redis_sentinels = {
+                type = "array",
+                minItems = 1,
+                items = {
+                    type = "object",
+                    properties = {
+                        host = {type = "string", minLength = 2},
+                        port = {type = "integer", minimum = 1, maximum = 65535},
+                    },
+                    required = {"host", "port"},
+                    additionalProperties = false,
+                },
+            },
+            redis_master_name = {
+                type = "string", minLength = 1,
+            },
+            redis_role = {
+                type = "string", enum = {"master", "slave"}, default = "master",
+            },
+            redis_username = {
+                type = "string", minLength = 1,
+            },
+            redis_password = {
+                type = "string", minLength = 0,
+            },
+            sentinel_username = {
+                type = "string", minLength = 1,
+            },
+            sentinel_password = {
+                type = "string", minLength = 0,
+            },
+            redis_database = {
+                type = "integer", minimum = 0, default = 0,
+            },
+            redis_connect_timeout = {
+                type = "integer", minimum = 1, default = 1000,
+            },
+            redis_read_timeout = {
+                type = "integer", minimum = 1, default = 1000,
+            },
+            redis_keepalive_timeout = {
+                type = "integer", minimum = 1000, default = 10000,
+            },
+            redis_keepalive_pool = {
+                type = "integer", minimum = 1, default = 100,
+            },
+        },
+        required = {"redis_sentinels", "redis_master_name"},
+    },
 }
 
 local limit_conn_redis_cluster_schema = policy_to_additional_properties["redis-cluster"]
